@@ -1,0 +1,7 @@
+{
+    "ssid": "YOUR_SSID",
+    "password": "YOUR_PASSWORD",
+    "screen_type": "ssd1306",
+    "trigger_delay_ms": 500,
+    "payload_queue": ["windows_rickroll.py"]
+}

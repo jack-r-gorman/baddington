@@ -1,0 +1,126 @@
+==========================================================================
+RASPBERRY PI PICO W "BAD USB" - INSTALLATION & FLASHING INSTRUCTIONS
+==========================================================================
+
+This guide covers installing the firmware, transferring the project files,
+and configuring the device for use.
+
+==========================================================================
+PHASE 1: HARDWARE ASSEMBLY
+==========================================================================
+
+Before flashing, ensure your Pico W is wired correctly.
+
+REQUIRED CONNECTIONS:
+1. USB Host Connection (The "Bad USB" part):
+   - Connect the Micro USB Breakout Board to the host computer.
+   - Solder/Dupont wire the VBUS pin of the breakout to the Pico's VBUS (Pin 40).
+   - Solder/Dupont wire the GND pin of the breakout to the Pico's GND (Pin 38).
+   - *Do not connect D+ or D- from the breakout to the Pico.* The Pico W
+     only has one native USB controller, and the "Bad USB" functionality
+     relies on software emulation via the `usb_hid` library, not external
+     USB transceivers. *Wait, correction:* The "Bad USB" feature actually
+     requires the Pico to *be* the USB device you plug into the victim PC.
+   - *Correction for Bad USB Mode:* YOU DO NOT use a breakout board for the
+     attack vector itself. You use the Pico's own USB-C/Micro port (Pin 38/40)
+     to plug directly into the target machine. The Pico *is* the keyboard.
+   - *Breakout Board Use:* If you intend to power the Pico externally or
+     sniff traffic, use the breakout. For standard "Bad USB" usage, plug
+     the target cable directly into the Pico's port.
+
+2. OLED Display (Status Indicator):
+   - Connect SSD1306 I2C Display.
+   - SDA -> Pico GP8 (Pin 11)
+   - SCL -> Pico GP9 (Pin 12)
+   - VCC -> 3V3 (Pin 36)
+   - GND -> GND (Pin 38)
+
+==========================================================================
+PHASE 2: FLASHING FIRMWARE
+==========================================================================
+
+We need to install MicroPython onto the Pico W.
+
+1. Download Firmware:
+   - Go to https://micropython.org/download/RPI_PICO_W/
+   - Click the "Download" button for the UF2 file.
+   - Save the file as `firmware/micropython.uf2` in this project directory.
+
+2. Enter Bootloader Mode:
+   - Hold down the "BOOTSEL" button on the Pico.
+   - While holding, plug the Pico into your computer via USB.
+   - Release the button once the "RPI-RP2" drive appears.
+
+3. Flash the Firmware:
+   - Copy `firmware/micropython.uf2` into the root of the "RPI-RP2" drive.
+   - The drive will disappear and reappear as "CIRCUITPY" (or disappear
+     entirely if only the REPL is active). The flash is now complete.
+
+==========================================================================
+PHASE 3: DEPLOYING THE PROJECT
+==========================================================================
+
+The Pico W now runs MicroPython. We need to load our scripts onto it.
+
+1. Mount the Pico:
+   - The Pico should appear as a drive named "CIRCUITPY" (or similar).
+   - If it doesn't mount automatically, use a tool like `ampy` or
+     Thonny IDE to connect to the device.
+
+2. Copy Files:
+   Upload the following files to the root or respective folders:
+
+   ROOT:
+   - main.py
+   - config.json
+
+   FOLDER: scripts/
+   - __init__.py
+   - hid_emulation.py
+   - wifi_manager.py
+   - display_driver.py
+
+   FOLDER: payloads/
+   - __init__.py
+   - windows_rickroll.py
+   - linux_reverse_shell.py
+   - macos_prank.py
+
+   *Note: The Pico's filesystem is flat or limited in directory depth.*
+   *Ensure the directory structure is exactly as listed above.*
+
+==========================================================================
+PHASE 4: CONFIGURATION & EXECUTION
+==========================================================================
+
+1. Edit Configuration:
+   - Eject the drive, open `config.json` on the Pico drive.
+   - Update `wifi_ssid` and `wifi_password` with your network credentials.
+   - *Example:*
+     {
+       "wifi_ssid": "MyHomeWiFi",
+       "wifi_password": "SecretPassword123"
+     }
+   - Save the file.
+
+2. Run:
+   - Unmount/Eject the drive.
+   - Unplug the Pico and plug it back in.
+   - `main.py` will run automatically on boot.
+   - Check the OLED screen for status messages ("Connecting to WiFi...",
+     "Executing Payload...").
+
+==========================================================================
+TROUBLESHOOTING
+==========================================================================
+
+- OLED Not Turning On: Check wiring on GPIO 8 and 9. Ensure I2C address
+  is correct in `display_driver.py` (usually 0x3C).
+- Scripts Not Running: Ensure `main.py` is at the ROOT of the drive, not
+  inside a folder.
+- Keyboard Not Recognized: Ensure you are plugging the Pico's USB port
+  directly into the target machine.
+
+==========================================================================
+END OF INSTRUCTIONS
+==========================================================================

@@ -1,0 +1,22 @@
+# Python
+*.pyc
+__pycache__/
+*.pyo
+
+# MicroPython compiled
+.frozen/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Config with secrets (user should create their own or .env)
+# Keeping config.json as template, but maybe exclude if it has passwords?
+# The user asked to include everything, but security best practice is to exclude secrets.
+# I'll keep config.json but warn the user.
+
+# Keep flash.sh
